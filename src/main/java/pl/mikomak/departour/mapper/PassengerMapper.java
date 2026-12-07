@@ -18,8 +18,7 @@ public class PassengerMapper {
         );
     }
 
-    public Passenger mapToPassengerEntity(PassengerRequest passengerRequest) {
-        Passenger passenger = new Passenger();
+    public Passenger setupPassengerAttributes(Passenger passenger, PassengerRequest passengerRequest) {
         passenger.setName(passengerRequest.name());
         passenger.setSurname(passengerRequest.surname());
         passenger.setEmail(passengerRequest.email());
@@ -27,12 +26,9 @@ public class PassengerMapper {
         return passenger;
     }
 
-    public Passenger updatePassengerEntity(Passenger passenger, PassengerRequest passengerRequest) {
-        passenger.setName(passengerRequest.name());
-        passenger.setSurname(passengerRequest.surname());
-        passenger.setEmail(passengerRequest.email());
-        passenger.setPhoneNumber(passengerRequest.phoneNumber());
-        return passenger;
+    public Passenger mapToPassengerEntity(PassengerRequest passengerRequest) {
+        Passenger passenger = new Passenger();
+        return this.setupPassengerAttributes(passenger, passengerRequest);
     }
 
 }

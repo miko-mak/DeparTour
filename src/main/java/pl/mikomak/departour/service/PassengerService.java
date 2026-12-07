@@ -54,7 +54,7 @@ public class PassengerService {
             throw new EmailAlreadyExistsException("Provided email already exists in the database");
         }
 
-        Passenger updated = this.passengerMapper.updatePassengerEntity(passengerToUpdate, passengerRequest);
+        Passenger updated = this.passengerMapper.setupPassengerAttributes(passengerToUpdate, passengerRequest);
         updated.setEmail(newEmail);
         this.passengerRepository.save(updated);
     }
