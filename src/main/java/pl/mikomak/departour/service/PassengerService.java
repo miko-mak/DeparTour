@@ -69,7 +69,7 @@ public class PassengerService {
                 .toList();
     }
 
-    private Passenger findPassengerOrThrow(Long passengerId) {
+    public Passenger findPassengerOrThrow(Long passengerId) {
         return this.passengerRepository.findById(passengerId)
                 .orElseThrow(() -> new PassengerNotFoundException("Passenger with id " + passengerId + " not found"));
     }

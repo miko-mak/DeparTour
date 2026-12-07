@@ -57,7 +57,7 @@ public class FlightService {
                 .toList();
     }
 
-    private Flight findFlightOrThrow(Long flightId) {
+    public Flight findFlightOrThrow(Long flightId) {
         return this.flightRepository.findById(flightId)
                 .orElseThrow(() -> new FlightNotFoundException("Flight with id " + flightId + " not found"));
     }
