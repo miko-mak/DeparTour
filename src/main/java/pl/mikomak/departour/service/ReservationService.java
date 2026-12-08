@@ -69,8 +69,22 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse lookupReservation(ReservationLookupRequest reservationLookupRequest) {
-        Optional<Reservation> optionalReservation = this.reservationRepository.findByReservationCode(reservationLookupRequest.reservationCode());
+        Reservation reservation = this.getReservationBySurnameAndCode(reservationLookupRequest);
+        return this.reservationMapper.mapToReservationResponse(reservation);
+    }
 
+    @Transactional
+    public void cancelReservation(ReservationLookupRequest reservationLookupRequest) {
+        Reservation reservation = this.getReservationBySurnameAndCode(reservationLookupRequest);
+        if (reservation.getFlight().hasDeparted()) {
+            throw new FlightAlreadyDepartedException("Cannot cancel reservation after flight departed");
+        }
+
+        this.reservationRepository.delete(reservation);
+    }
+
+    private Reservation getReservationBySurnameAndCode(ReservationLookupRequest reservationLookupRequest) {
+        Optional<Reservation> optionalReservation = this.reservationRepository.findByReservationCode(reservationLookupRequest.reservationCode());
         if (optionalReservation.isPresent()) {
             Reservation reservation = optionalReservation.get();
 
@@ -78,7 +92,7 @@ public class ReservationService {
             String requiredSurname = reservation.getPassenger().getSurname();
 
             if (surnameFromRequest.equalsIgnoreCase(requiredSurname)) {
-                return this.reservationMapper.mapToReservationResponse(reservation);
+                return reservation;
             }
         }
 

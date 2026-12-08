@@ -27,4 +27,10 @@ public class ReservationController {
         return this.reservationService.lookupReservation(reservationLookupRequest);
     }
 
+    @PostMapping(value = "/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelReservation(@RequestBody @Valid ReservationLookupRequest reservationLookupRequest) {
+        this.reservationService.cancelReservation(reservationLookupRequest);
+    }
+
 }
