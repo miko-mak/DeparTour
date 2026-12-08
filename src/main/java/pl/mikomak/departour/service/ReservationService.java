@@ -2,12 +2,15 @@ package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import pl.mikomak.departour.dto.PassengerResponse;
+import pl.mikomak.departour.dto.ReservationLookupRequest;
 import pl.mikomak.departour.dto.ReservationRequest;
 import pl.mikomak.departour.dto.ReservationResponse;
 import pl.mikomak.departour.entity.Flight;
 import pl.mikomak.departour.entity.Passenger;
 import pl.mikomak.departour.entity.Reservation;
 import pl.mikomak.departour.exception.FlightAlreadyDepartedException;
+import pl.mikomak.departour.exception.ReservationNotFoundException;
 import pl.mikomak.departour.exception.SeatAlreadyReservedException;
 import pl.mikomak.departour.exception.SeatOutOfRangeException;
 import pl.mikomak.departour.mapper.ReservationMapper;
@@ -16,6 +19,7 @@ import pl.mikomak.departour.util.GeneratorUtil;
 import pl.mikomak.departour.util.SeatNumerationUtil;
 
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class ReservationService {
@@ -62,6 +66,24 @@ public class ReservationService {
         Reservation reservation = this.reservationMapper.createNewReservation(passenger, flight, reservationCode, selectedSeat);
         Reservation saved = this.reservationRepository.save(reservation);
         return this.reservationMapper.mapToReservationResponse(saved);
+    }
+
+    @Transactional
+    public ReservationResponse lookupReservation(ReservationLookupRequest reservationLookupRequest) {
+        Optional<Reservation> optionalReservation = this.reservationRepository.findByReservationCode(reservationLookupRequest.reservationCode());
+
+        if (optionalReservation.isPresent()) {
+            Reservation reservation = optionalReservation.get();
+
+            String surnameFromRequest = reservationLookupRequest.passengerSurname();
+            String requiredSurname = reservation.getPassenger().getSurname();
+
+            if (surnameFromRequest.equalsIgnoreCase(requiredSurname)) {
+                return this.reservationMapper.mapToReservationResponse(reservation);
+            }
+        }
+
+        throw new ReservationNotFoundException("No reservation found");
     }
 
     private String generateReservationCode() {

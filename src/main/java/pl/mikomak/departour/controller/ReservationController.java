@@ -3,8 +3,7 @@ package pl.mikomak.departour.controller;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import pl.mikomak.departour.dto.ReservationRequest;
-import pl.mikomak.departour.dto.ReservationResponse;
+import pl.mikomak.departour.dto.*;
 import pl.mikomak.departour.service.ReservationService;
 
 @RestController
@@ -21,6 +20,11 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.CREATED)
     public ReservationResponse createReservation(@RequestBody @Valid ReservationRequest reservationRequest) {
         return this.reservationService.createReservation(reservationRequest);
+    }
+
+    @PostMapping(value = "/lookup")
+    public ReservationResponse lookupReservation(@RequestBody @Valid ReservationLookupRequest reservationLookupRequest) {
+        return this.reservationService.lookupReservation(reservationLookupRequest);
     }
 
 }
