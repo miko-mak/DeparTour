@@ -2,16 +2,11 @@ package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import pl.mikomak.departour.dto.ReservationLookupRequest;
-import pl.mikomak.departour.dto.ReservationRequest;
-import pl.mikomak.departour.dto.ReservationResponse;
+import pl.mikomak.departour.dto.*;
 import pl.mikomak.departour.entity.Flight;
 import pl.mikomak.departour.entity.Passenger;
 import pl.mikomak.departour.entity.Reservation;
-import pl.mikomak.departour.exception.FlightAlreadyDepartedException;
-import pl.mikomak.departour.exception.ReservationNotFoundException;
-import pl.mikomak.departour.exception.SeatAlreadyReservedException;
-import pl.mikomak.departour.exception.SeatOutOfRangeException;
+import pl.mikomak.departour.exception.*;
 import pl.mikomak.departour.mapper.ReservationMapper;
 import pl.mikomak.departour.repository.ReservationRepository;
 import pl.mikomak.departour.util.GeneratorUtil;
@@ -50,16 +45,7 @@ public class ReservationService {
         }
 
         String selectedSeat = reservationRequest.passengerSeat().toUpperCase(Locale.ROOT);
-        int selectedSeatNumber = SeatNumerationUtil.toSeatNumber(selectedSeat);
-        int totalSeats = flight.getTotalSeats();
-
-        if (selectedSeatNumber > totalSeats) {
-            throw new SeatOutOfRangeException("There is no seat that matches " + selectedSeat);
-        }
-
-        if (this.reservationRepository.existsByPassengerSeatAndFlight(selectedSeat, flight)) {
-            throw new SeatAlreadyReservedException("This seat is already reserved, please pick another one");
-        }
+        this.validateSeat(flight, selectedSeat);
 
         String reservationCode = this.generateReservationCode();
         Reservation reservation = this.reservationMapper.createNewReservation(passenger, flight, reservationCode, selectedSeat);
@@ -69,13 +55,18 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse lookupReservation(ReservationLookupRequest reservationLookupRequest) {
-        Reservation reservation = this.getReservationBySurnameAndCode(reservationLookupRequest);
+        String surname = reservationLookupRequest.passengerSurname();
+        String reservationCode = reservationLookupRequest.reservationCode();
+        Reservation reservation = this.getReservationBySurnameAndCode(surname, reservationCode);
         return this.reservationMapper.mapToReservationResponse(reservation);
     }
 
     @Transactional
     public void cancelReservation(ReservationLookupRequest reservationLookupRequest) {
-        Reservation reservation = this.getReservationBySurnameAndCode(reservationLookupRequest);
+        String surname = reservationLookupRequest.passengerSurname();
+        String reservationCode = reservationLookupRequest.reservationCode();
+
+        Reservation reservation = this.getReservationBySurnameAndCode(surname, reservationCode);
         if (reservation.getFlight().hasDeparted()) {
             throw new FlightAlreadyDepartedException("Cannot cancel reservation after flight departed");
         }
@@ -83,20 +74,52 @@ public class ReservationService {
         this.reservationRepository.delete(reservation);
     }
 
-    private Reservation getReservationBySurnameAndCode(ReservationLookupRequest reservationLookupRequest) {
-        Optional<Reservation> optionalReservation = this.reservationRepository.findByReservationCode(reservationLookupRequest.reservationCode());
-        if (optionalReservation.isPresent()) {
-            Reservation reservation = optionalReservation.get();
+    @Transactional
+    public void changeSeat(SeatChangeRequest seatChangeRequest) {
+        Reservation reservation = this.getReservationBySurnameAndCode(seatChangeRequest.passengerSurname(), seatChangeRequest.reservationCode());
+        Flight flight = reservation.getFlight();
 
-            String surnameFromRequest = reservationLookupRequest.passengerSurname();
+        if (flight.hasDeparted()) {
+            throw new FlightAlreadyDepartedException("Cannot change seat, flight already departed");
+        }
+
+        String newSeat = seatChangeRequest.newSeat().toUpperCase(Locale.ROOT);
+        if (newSeat.equals(reservation.getPassengerSeat())) {
+            throw new SeatAlreadyAssignedException("You already reserved this seat");
+        }
+
+        this.validateSeat(flight, newSeat);
+
+        reservation.setPassengerSeat(newSeat);
+        this.reservationRepository.save(reservation);
+    }
+
+    private Reservation getReservationBySurnameAndCode(String providedSurname, String reservationCode) {
+        Optional<Reservation> optionalReservation = this.reservationRepository.findByReservationCode(reservationCode);
+        if (optionalReservation.isPresent()) {
+
+            Reservation reservation = optionalReservation.get();
             String requiredSurname = reservation.getPassenger().getSurname();
 
-            if (surnameFromRequest.equalsIgnoreCase(requiredSurname)) {
+            if (providedSurname.equalsIgnoreCase(requiredSurname)) {
                 return reservation;
             }
         }
 
         throw new ReservationNotFoundException("No reservation found");
+    }
+
+    private void validateSeat(Flight flight, String seat) {
+        int totalSeats = flight.getTotalSeats();
+        int seatNumber = SeatNumerationUtil.toSeatNumber(seat);
+
+        if (seatNumber > totalSeats) {
+            throw new SeatOutOfRangeException("Seat number " + seat + " not found");
+        }
+
+        if (this.reservationRepository.existsByPassengerSeatAndFlight(seat, flight)) {
+            throw new SeatAlreadyReservedException("This seat is already reserved");
+        }
     }
 
     private String generateReservationCode() {

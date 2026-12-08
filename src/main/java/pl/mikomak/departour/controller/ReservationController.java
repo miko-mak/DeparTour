@@ -33,4 +33,10 @@ public class ReservationController {
         this.reservationService.cancelReservation(reservationLookupRequest);
     }
 
+    @PostMapping(value = "/seat")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeSeatOnReservation(@RequestBody @Valid SeatChangeRequest seatChangeRequest) {
+        this.reservationService.changeSeat(seatChangeRequest);
+    }
+
 }
