@@ -2,7 +2,6 @@ package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import pl.mikomak.departour.dto.PassengerResponse;
 import pl.mikomak.departour.dto.ReservationLookupRequest;
 import pl.mikomak.departour.dto.ReservationRequest;
 import pl.mikomak.departour.dto.ReservationResponse;
