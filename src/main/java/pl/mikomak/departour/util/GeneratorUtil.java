@@ -2,7 +2,7 @@ package pl.mikomak.departour.util;
 
 import java.security.SecureRandom;
 
-public class GeneratorUtil {
+public final class GeneratorUtil {
 
     private static final String LETTERS_AND_NUMBERS =
             "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz" + "123456789";
