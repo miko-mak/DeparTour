@@ -44,10 +44,4 @@ public class ReservationMapper {
         return reservation;
     }
 
-
-    public Reservation changeSeat(Reservation reservation, String passengerSeat) {
-        reservation.setPassengerSeat(passengerSeat);
-        return reservation;
-    }
-
 }
