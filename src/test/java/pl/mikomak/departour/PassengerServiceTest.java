@@ -27,7 +27,7 @@ class PassengerServiceTest {
     @Mock
     PassengerRepository passengerRepository;
 
-    @Spy
+    @Mock
     PassengerMapper passengerMapper = new PassengerMapper();
 
     @InjectMocks
