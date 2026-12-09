@@ -24,6 +24,7 @@ services:
         condition: service_healthy
         restart: true
     environment:
+      TZ: "Europe/Warsaw"
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
@@ -40,6 +41,8 @@ services:
     ports:
       - "8025:8025"
       - "1025:1025"
+    environment:
+      TZ: "Europe/Warsaw"
 
 volumes:
   db:
