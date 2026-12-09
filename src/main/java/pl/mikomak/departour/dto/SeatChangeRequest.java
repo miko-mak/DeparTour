@@ -14,7 +14,7 @@ public record SeatChangeRequest(
         String reservationCode,
 
         @NotBlank
-        @Pattern(regexp = "^[1-9][0-9]{0,2}[A-Da-d]$", message = "Invalid seat format. Example: 12C")
+        @Pattern(regexp = "^[1-9][0-9]{0,2}[A-Fa-f]$", message = "Invalid seat format. Example: 12C")
         @Size(max=6)
         String newSeat
     ) {

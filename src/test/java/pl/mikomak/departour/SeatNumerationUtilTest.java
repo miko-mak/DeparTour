@@ -20,22 +20,29 @@ class SeatNumerationUtilTest {
     }
 
     @Test
-    void shouldConvertToFifthSeatNumber() {
-        String seat = "2A";
+    void shouldConvertToSixthSeatNumber() {
+        String seat = "1F";
         int seatNumber = SeatNumerationUtil.toSeatNumber(seat);
-        assert (seatNumber == 5);
+        assert (seatNumber == 6);
     }
 
     @Test
-    void shouldConvertToFortyFiveSeatNumber() {
+    void shouldConvertToSeventhSeatNumber() {
+        String seat = "2A";
+        int seatNumber = SeatNumerationUtil.toSeatNumber(seat);
+        assert (seatNumber == 7);
+    }
+
+    @Test
+    void shouldConvertToSixtySevenSeatNumber() {
         String seat = "12A";
         int seatNumber = SeatNumerationUtil.toSeatNumber(seat);
-        assert (seatNumber == 45);
+        assert (seatNumber == 67);
     }
 
     @Test
     void shouldConvertToThreeHundredAndTwoNumber() {
-        String seat = "76B";
+        String seat = "51B";
         int seatNumber = SeatNumerationUtil.toSeatNumber(seat);
         assert (seatNumber == 302);
     }
