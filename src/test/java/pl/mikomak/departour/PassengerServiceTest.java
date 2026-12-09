@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.mikomak.departour.dto.PassengerRequest;
 import pl.mikomak.departour.dto.PassengerResponse;
@@ -19,7 +18,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PassengerServiceTest {
@@ -44,6 +43,41 @@ class PassengerServiceTest {
 
         PassengerResponse result = passengerService.getById(1L);
         assertEquals(expected, result);
+    }
+
+    @Test
+    void shouldAllowUpdateWithOwnEmail() {
+        Passenger passenger = new Passenger();
+        String email = "jan.niezbedny@gmail.com";
+        passenger.setEmail(email);
+
+        PassengerRequest passengerRequest = new PassengerRequest(
+                "Janek", "Niezbędny", email, "123456789");
+
+        when(this.passengerRepository.findById(1L)).thenReturn(Optional.of(passenger));
+        when(this.passengerMapper.setupPassengerAttributes(passenger, passengerRequest)).thenReturn(passenger);
+
+        this.passengerService.updatePassenger(1L, passengerRequest);
+
+        verify(this.passengerRepository).save(passenger);
+        verify(this.passengerRepository, never()).existsByEmail(email);
+    }
+
+    @Test
+    void shouldRejectUpdateWithTakenEmail() {
+        Passenger passenger = new Passenger();
+        passenger.setEmail("jan.niezbedny@gmail.com");
+
+        String newEmail = "baltazar.niezbedny@gmail.com";
+        PassengerRequest passengerRequest = new PassengerRequest(
+                "Baltazar", "Niezbędny", newEmail, "987654321");
+
+        when(this.passengerRepository.findById(1L)).thenReturn(Optional.of(passenger));
+        when(this.passengerRepository.existsByEmail(newEmail)).thenReturn(true);
+
+        assertThrows(EmailAlreadyExistsException.class, () -> {
+            this.passengerService.updatePassenger(1L, passengerRequest);
+        });
     }
 
     @Test
