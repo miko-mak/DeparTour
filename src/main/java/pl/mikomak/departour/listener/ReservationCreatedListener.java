@@ -1,6 +1,5 @@
 package pl.mikomak.departour.listener;
 
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import pl.mikomak.departour.event.ReservationCreatedEvent;
