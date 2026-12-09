@@ -1,11 +1,13 @@
 package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import pl.mikomak.departour.dto.*;
 import pl.mikomak.departour.entity.Flight;
 import pl.mikomak.departour.entity.Passenger;
 import pl.mikomak.departour.entity.Reservation;
+import pl.mikomak.departour.event.ReservationCreatedEvent;
 import pl.mikomak.departour.exception.*;
 import pl.mikomak.departour.mapper.ReservationMapper;
 import pl.mikomak.departour.repository.ReservationRepository;
@@ -22,17 +24,20 @@ public class ReservationService {
     private final ReservationMapper reservationMapper;
     private final PassengerService passengerService;
     private final FlightService flightService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ReservationService(
             ReservationRepository reservationRepository,
             ReservationMapper reservationMapper,
             PassengerService passengerService,
-            FlightService flightService
+            FlightService flightService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.reservationRepository = reservationRepository;
         this.reservationMapper = reservationMapper;
         this.passengerService = passengerService;
         this.flightService = flightService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -50,6 +55,17 @@ public class ReservationService {
         String reservationCode = this.generateReservationCode();
         Reservation reservation = this.reservationMapper.createNewReservation(passenger, flight, reservationCode, selectedSeat);
         Reservation saved = this.reservationRepository.save(reservation);
+
+        this.eventPublisher.publishEvent(new ReservationCreatedEvent(
+                reservationCode,
+                passenger.getEmail(),
+                flight.getFlightNumber(),
+                flight.getLocationFrom(),
+                flight.getLocationTo(),
+                selectedSeat,
+                flight.getDepartureTime())
+        );
+
         return this.reservationMapper.mapToReservationResponse(saved);
     }
 

@@ -5,11 +5,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import pl.mikomak.departour.dto.*;
 import pl.mikomak.departour.entity.Flight;
 import pl.mikomak.departour.entity.Passenger;
 import pl.mikomak.departour.entity.Reservation;
 import pl.mikomak.departour.entity.TripType;
+import pl.mikomak.departour.event.ReservationCreatedEvent;
 import pl.mikomak.departour.exception.*;
 import pl.mikomak.departour.mapper.ReservationMapper;
 import pl.mikomak.departour.repository.ReservationRepository;
@@ -22,8 +24,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -41,6 +42,9 @@ class ReservationServiceTest {
 
     @Mock
     ReservationMapper reservationMapper;
+
+    @Mock
+    ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     ReservationService reservationService;
@@ -68,6 +72,7 @@ class ReservationServiceTest {
 
         assertEquals(expected, result);
         verify(this.reservationRepository).save(reservation);
+        verify(this.eventPublisher).publishEvent(any(ReservationCreatedEvent.class));
     }
 
     @Test
