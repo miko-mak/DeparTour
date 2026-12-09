@@ -1,6 +1,8 @@
 package pl.mikomak.departour.exception;
 
-public class SeatAlreadyAssignedException extends RuntimeException {
+import pl.mikomak.departour.exception.base.BadRequestException;
+
+public class SeatAlreadyAssignedException extends BadRequestException {
 
     public SeatAlreadyAssignedException(String message) {
         super(message);
