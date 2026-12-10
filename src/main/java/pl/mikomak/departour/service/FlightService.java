@@ -1,6 +1,8 @@
 package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import pl.mikomak.departour.dto.FlightRequest;
 import pl.mikomak.departour.dto.FlightResponse;
@@ -19,6 +21,8 @@ import java.util.List;
 @Service
 public class FlightService {
 
+    private final static Logger log = LoggerFactory.getLogger(FlightService.class);
+
     private final FlightRepository flightRepository;
     private final FlightMapper flightMapper;
     private final ReservationRepository reservationRepository;
@@ -35,12 +39,15 @@ public class FlightService {
 
         Flight flight = this.flightMapper.mapToFlightEntity(flightRequest);
         Flight saved = this.flightRepository.save(flight);
+
+        log.info("Created flight with id {} from {} to {}", saved.getFlightId(), saved.getLocationFrom(), saved.getLocationTo());
         return this.flightMapper.mapToFlightResponse(saved);
     }
 
     @Transactional
     public void deleteFlight(Long flightId) {
         Flight flight = this.findFlightOrThrow(flightId);
+        log.info("Trying to delete flight with id {} from {} to {}", flight.getFlightId(), flight.getLocationFrom(), flight.getLocationTo());
         this.flightRepository.delete(flight);
     }
 
@@ -60,6 +67,7 @@ public class FlightService {
         }
 
         Flight updated = this.flightMapper.setupFlightAttributes(flightToUpdate, flightRequest);
+        log.info("Updated flight with id {} from {} to {}", updated.getFlightId(), updated.getLocationFrom(), updated.getLocationTo());
         this.flightRepository.save(updated);
     }
 

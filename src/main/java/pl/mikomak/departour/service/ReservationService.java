@@ -1,6 +1,8 @@
 package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import pl.mikomak.departour.dto.*;
@@ -21,6 +23,8 @@ import java.util.Optional;
 
 @Service
 public class ReservationService {
+
+    private final static Logger log = LoggerFactory.getLogger(ReservationService.class);
 
     private final ReservationRepository reservationRepository;
     private final ReservationMapper reservationMapper;
@@ -74,6 +78,7 @@ public class ReservationService {
                 flight.getDepartureTime())
         );
 
+        log.info("Created reservation with id {}", saved.getReservationId());
         return this.reservationMapper.mapToReservationResponse(saved);
     }
 
@@ -95,6 +100,7 @@ public class ReservationService {
             throw new FlightAlreadyDepartedException("Cannot cancel reservation after flight departed");
         }
 
+        log.info("Cancelled reservation with id {}", reservation.getReservationId());
         this.reservationRepository.delete(reservation);
     }
 
@@ -113,8 +119,9 @@ public class ReservationService {
         }
 
         this.validateSeat(flight, newSeat);
-
         reservation.setPassengerSeat(newSeat);
+
+        log.info("Changed seat for reservation with id {} on flight {}", reservation.getReservationId(), flight.getFlightNumber());
         this.reservationRepository.save(reservation);
     }
 

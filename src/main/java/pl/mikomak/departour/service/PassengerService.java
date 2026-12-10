@@ -1,6 +1,8 @@
 package pl.mikomak.departour.service;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import pl.mikomak.departour.dto.PassengerRequest;
 import pl.mikomak.departour.dto.PassengerResponse;
@@ -15,6 +17,8 @@ import java.util.Locale;
 
 @Service
 public class PassengerService {
+
+    private final static Logger log = LoggerFactory.getLogger(PassengerService.class);
 
     private final PassengerRepository passengerRepository;
     private final PassengerMapper passengerMapper;
@@ -35,12 +39,14 @@ public class PassengerService {
         passenger.setEmail(email);
 
         Passenger saved = this.passengerRepository.save(passenger);
+        log.info("Created passenger with id {}", saved.getPassengerId());
         return this.passengerMapper.mapToPassengerResponse(saved);
     }
 
     @Transactional
     public void deletePassenger(Long passengerId) {
         Passenger passenger = this.findPassengerOrThrow(passengerId);
+        log.info("Trying to delete passenger with id {}", passenger.getPassengerId());
         this.passengerRepository.delete(passenger);
     }
 
@@ -56,6 +62,8 @@ public class PassengerService {
 
         Passenger updated = this.passengerMapper.setupPassengerAttributes(passengerToUpdate, passengerRequest);
         updated.setEmail(newEmail);
+
+        log.info("Updated passenger with id {}", updated.getPassengerId());
         this.passengerRepository.save(updated);
     }
 
