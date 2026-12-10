@@ -13,6 +13,7 @@ import pl.mikomak.departour.exception.FlightNotFoundException;
 import pl.mikomak.departour.exception.InvalidFlightException;
 import pl.mikomak.departour.mapper.FlightMapper;
 import pl.mikomak.departour.repository.FlightRepository;
+import pl.mikomak.departour.repository.ReservationRepository;
 import pl.mikomak.departour.service.FlightService;
 
 import java.time.LocalDateTime;
@@ -30,6 +31,9 @@ class FlightServiceTest {
 
     @Mock
     FlightMapper flightMapper;
+
+    @Mock
+    ReservationRepository reservationRepository;
 
     @InjectMocks
     FlightService flightService;

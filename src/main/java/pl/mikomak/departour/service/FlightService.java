@@ -5,10 +5,14 @@ import org.springframework.stereotype.Service;
 import pl.mikomak.departour.dto.FlightRequest;
 import pl.mikomak.departour.dto.FlightResponse;
 import pl.mikomak.departour.entity.Flight;
+import pl.mikomak.departour.entity.Reservation;
 import pl.mikomak.departour.exception.FlightNotFoundException;
 import pl.mikomak.departour.exception.InvalidFlightException;
+import pl.mikomak.departour.exception.SeatCountConflictException;
 import pl.mikomak.departour.mapper.FlightMapper;
 import pl.mikomak.departour.repository.FlightRepository;
+import pl.mikomak.departour.repository.ReservationRepository;
+import pl.mikomak.departour.util.SeatNumerationUtil;
 
 import java.util.List;
 
@@ -17,10 +21,12 @@ public class FlightService {
 
     private final FlightRepository flightRepository;
     private final FlightMapper flightMapper;
+    private final ReservationRepository reservationRepository;
 
-    public FlightService(FlightRepository flightRepository, FlightMapper flightMapper) {
+    public FlightService(FlightRepository flightRepository, FlightMapper flightMapper, ReservationRepository reservationRepository) {
         this.flightRepository = flightRepository;
         this.flightMapper = flightMapper;
+        this.reservationRepository = reservationRepository;
     }
 
     @Transactional
@@ -42,6 +48,16 @@ public class FlightService {
     public void updateFlight(Long flightId, FlightRequest flightRequest) {
         Flight flightToUpdate = this.findFlightOrThrow(flightId);
         this.validateFlight(flightRequest);
+
+        List<Reservation> reservations = this.reservationRepository.findAllByFlight(flightToUpdate);
+        for (Reservation reservation : reservations) {
+            String passengerSeat = reservation.getPassengerSeat();
+            int seatNumber = SeatNumerationUtil.toSeatNumber(passengerSeat);
+
+            if (flightRequest.totalSeats() < seatNumber) {
+                throw new SeatCountConflictException("Cannot reduce total seats below reserved seat " + passengerSeat);
+            }
+        }
 
         Flight updated = this.flightMapper.setupFlightAttributes(flightToUpdate, flightRequest);
         this.flightRepository.save(updated);
