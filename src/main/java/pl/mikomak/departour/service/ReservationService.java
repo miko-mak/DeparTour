@@ -9,6 +9,8 @@ import pl.mikomak.departour.dto.*;
 import pl.mikomak.departour.entity.Flight;
 import pl.mikomak.departour.entity.Passenger;
 import pl.mikomak.departour.entity.Reservation;
+import pl.mikomak.departour.event.PassengerSeatChangedEvent;
+import pl.mikomak.departour.event.ReservationCancelledEvent;
 import pl.mikomak.departour.event.ReservationCreatedEvent;
 import pl.mikomak.departour.exception.*;
 import pl.mikomak.departour.mapper.ReservationMapper;
@@ -96,9 +98,19 @@ public class ReservationService {
         String reservationCode = reservationLookupRequest.reservationCode();
 
         Reservation reservation = this.getReservationBySurnameAndCode(surname, reservationCode);
-        if (reservation.getFlight().hasDeparted()) {
+        Flight flight = reservation.getFlight();
+
+        if (flight.hasDeparted()) {
             throw new FlightAlreadyDepartedException("Cannot cancel reservation after flight departed");
         }
+
+        this.eventPublisher.publishEvent(new ReservationCancelledEvent(
+                reservation.getPassenger().getEmail(),
+                flight.getFlightNumber(),
+                flight.getLocationFrom(),
+                flight.getLocationTo(),
+                flight.getDepartureTime())
+        );
 
         log.info("Cancelled reservation with id {}", reservation.getReservationId());
         this.reservationRepository.delete(reservation);
@@ -113,13 +125,25 @@ public class ReservationService {
             throw new FlightAlreadyDepartedException("Cannot change seat, flight already departed");
         }
 
+        String previousSeat = reservation.getPassengerSeat();
         String newSeat = seatChangeRequest.newSeat().toUpperCase(Locale.ROOT);
-        if (newSeat.equals(reservation.getPassengerSeat())) {
+
+        if (newSeat.equals(previousSeat)) {
             throw new SeatAlreadyAssignedException("You already reserved this seat");
         }
 
         this.validateSeat(flight, newSeat);
         reservation.setPassengerSeat(newSeat);
+
+        this.eventPublisher.publishEvent(new PassengerSeatChangedEvent(
+                reservation.getPassenger().getEmail(),
+                flight.getFlightNumber(),
+                flight.getLocationFrom(),
+                flight.getLocationTo(),
+                previousSeat,
+                newSeat,
+                flight.getDepartureTime())
+        );
 
         log.info("Changed seat for reservation with id {} on flight {}", reservation.getReservationId(), flight.getFlightNumber());
         this.reservationRepository.save(reservation);
