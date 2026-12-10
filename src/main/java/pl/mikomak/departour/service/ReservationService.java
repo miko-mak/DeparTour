@@ -11,9 +11,11 @@ import pl.mikomak.departour.event.ReservationCreatedEvent;
 import pl.mikomak.departour.exception.*;
 import pl.mikomak.departour.mapper.ReservationMapper;
 import pl.mikomak.departour.repository.ReservationRepository;
+import pl.mikomak.departour.util.FlightOverlapsUtil;
 import pl.mikomak.departour.util.GeneratorUtil;
 import pl.mikomak.departour.util.SeatNumerationUtil;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -52,6 +54,8 @@ public class ReservationService {
         if (this.reservationRepository.existsByPassengerAndFlight(passenger, flight)) {
             throw new DuplicateReservationException("You already booked this flight");
         }
+
+        this.validateFlightOverlaps(passenger, flight);
 
         String selectedSeat = reservationRequest.passengerSeat().toUpperCase(Locale.ROOT);
         this.validateSeat(flight, selectedSeat);
@@ -139,6 +143,16 @@ public class ReservationService {
 
         if (this.reservationRepository.existsByPassengerSeatAndFlight(seat, flight)) {
             throw new SeatAlreadyReservedException("This seat is already reserved");
+        }
+    }
+
+    private void validateFlightOverlaps(Passenger passenger, Flight flight) {
+        List<Reservation> reservations = this.reservationRepository.findAllByPassenger(passenger);
+        for (Reservation reservation : reservations) {
+            Flight otherFlight = reservation.getFlight();
+            if (FlightOverlapsUtil.hasTimeConflict(flight, otherFlight)) {
+                throw new FlightTimeConflictException("Flight overlaps with your existing flight: " + otherFlight.getFlightNumber());
+            }
         }
     }
 
