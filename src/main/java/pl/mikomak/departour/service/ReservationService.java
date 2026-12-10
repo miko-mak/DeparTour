@@ -10,7 +10,6 @@ import pl.mikomak.departour.entity.Reservation;
 import pl.mikomak.departour.event.ReservationCreatedEvent;
 import pl.mikomak.departour.exception.*;
 import pl.mikomak.departour.mapper.ReservationMapper;
-import pl.mikomak.departour.repository.FlightRepository;
 import pl.mikomak.departour.repository.ReservationRepository;
 import pl.mikomak.departour.util.GeneratorUtil;
 import pl.mikomak.departour.util.SeatNumerationUtil;
