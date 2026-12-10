@@ -64,7 +64,7 @@ MAIL_PORT=1025
 - A flight or passenger with existing reservations cannot be deleted
 - Editing passenger data does not affect their reservations, because reservations reference the passenger by ID
 
-  ## Error Handling
+## Error Handling
 - One common error format (ProblemDetail)
 - Validation errors are shown for each field
 - Unexpected error details are logged only on the server
