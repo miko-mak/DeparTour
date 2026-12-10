@@ -13,7 +13,7 @@ public record PassengerRequest(
         String email,
 
         @NotBlank
-        @Pattern(regexp = "^\\+?[1-9]\\d{8,14}$", message = "Invalid phone number format")
+        @Pattern(regexp = "^\\+?[1-9]\\d{8,14}$", message = "invalid phone number format")
         String phoneNumber
     ) {
 }
