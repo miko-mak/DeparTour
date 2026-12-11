@@ -69,6 +69,10 @@ MAIL_PORT=1025
 - Validation errors are shown for each field
 - Unexpected error details are logged only on the server
 
+## Sample Data
+The database is filled with sample flights, passengers and reservations on startup (Flyway migration), so the API can be tested right away.
+Remember that passengers and flights with reservations cannot be deleted.
+
 ## Screenshots
 <img width="1097" height="862" alt="image" src="https://github.com/user-attachments/assets/3a1053ce-57d1-41f5-9baa-52d5ff72fcab" />
 <img width="945" height="390" alt="image" src="https://github.com/user-attachments/assets/466f21a4-fe5a-4fff-89ca-b6c892125218" />
